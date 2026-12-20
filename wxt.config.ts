@@ -45,6 +45,14 @@ export default defineConfig({
       default_title: 'RK Snippets',
     },
   },
+  // The license travels inside every built copy of the extension.
+  hooks: {
+    'build:publicAssets': (wxt, files) => {
+      files.push({ absoluteSrc: `${wxt.config.root}/LICENSE`, relativeDest: 'LICENSE.txt' });
+    },
+  },
+  // `npm run zip` -> .output/RK-Snippets.zip (a stable name, so the "latest release" link never changes).
+  zip: { artifactTemplate: 'RK-Snippets.zip' },
   vite: () => ({
     plugins: [tailwindcss(), copyrightNotice()],
   }),

@@ -11,6 +11,10 @@ Type `/email` and it becomes `you@example.com`. Type `/addr` and your whole addr
 
 **Made by [Rishan Koiry](https://rishankoiry.vercel.app)**
 
+### [⬇ Download RK Snippets](https://github.com/Rishan-Koiry/RK-Snippets/releases/latest/download/RK-Snippets.zip)
+
+<sub>Free. Works in Chrome, Edge, Brave, Arc and Opera. [How to install](#install-it-in-chrome) takes about 2 minutes.</sub>
+
 </div>
 
 ---
@@ -49,16 +53,47 @@ Type `/email` and it becomes `you@example.com`. Type `/addr` and your whole addr
 
 ## Install it in Chrome
 
-RK Snippets isn't on the Chrome Web Store. You build it once on your computer and load it into Chrome yourself.
-It takes about five minutes.
+RK Snippets isn't on the Chrome Web Store, so you add it to Chrome yourself. No coding needed.
 
-### What you need
+### The easy way (about 2 minutes)
+
+1. **Download** [RK-Snippets.zip](https://github.com/Rishan-Koiry/RK-Snippets/releases/latest/download/RK-Snippets.zip).
+2. **Unzip it** into a folder you'll keep, for example `Documents/RK-Snippets`.
+   - Windows: right-click the ZIP, choose **Extract All…**, then **Extract**.
+   - Mac: double-click the ZIP.
+
+   Don't leave it in Downloads if you tend to clean that folder: Chrome runs the extension from this folder.
+3. In Chrome, open a new tab and go to **`chrome://extensions`**.
+4. Turn on **Developer mode** (the switch in the top right corner).
+5. Click **Load unpacked** and select the **RK-Snippets** folder you just unzipped
+   (the one that has `manifest.json` inside).
+6. Click the puzzle-piece icon in Chrome's toolbar and **pin** RK Snippets.
+
+That's it. Click the RK icon, press **+**, and create your first snippet.
+
+> Chrome may sometimes remind you that you have developer-mode extensions turned on. That's normal for
+> extensions installed this way. Just close the message.
+
+#### Updating
+
+1. Download the new [RK-Snippets.zip](https://github.com/Rishan-Koiry/RK-Snippets/releases/latest/download/RK-Snippets.zip).
+2. Unzip it **into the same folder**, replacing the old files.
+3. Go to `chrome://extensions` and click the **reload** icon (↻) on the RK Snippets card.
+
+Your snippets and settings stay as long as you use the same folder. To be safe, use
+**Dashboard > Import & export > Download backup** before updating.
+
+### Build it yourself (for developers)
+
+If you'd rather build from the source code:
+
+#### What you need
 
 - **Google Chrome** (or another Chromium browser: Edge, Brave, Arc, Opera).
 - **Node.js 20 or newer**. Download the LTS version from [nodejs.org](https://nodejs.org) and install it with the
   default options.
 
-### Step 1: Download the code
+#### Step 1: Download the code
 
 Either click the green **Code** button on this page, then **Download ZIP**, and unzip it somewhere you'll keep it
 (for example `Documents/RK-Snippets`).
@@ -69,7 +104,7 @@ Or, if you use Git:
 git clone https://github.com/Rishan-Koiry/RK-Snippets.git
 ```
 
-### Step 2: Build the extension
+#### Step 2: Build the extension
 
 Open a terminal **in the RK-Snippets folder** (on Windows: open the folder, click the address bar, type `cmd`,
 press Enter) and run:
@@ -84,7 +119,7 @@ When it finishes you'll have a new folder: **`.output/chrome-mv3`**. That's the 
 > Can't see `.output`? It starts with a dot, so it's hidden. On Windows choose **View > Show > Hidden items**;
 > on macOS press **Cmd + Shift + .** in Finder.
 
-### Step 3: Load it into Chrome
+#### Step 3: Load it into Chrome
 
 1. Open a new tab and go to **`chrome://extensions`**.
 2. Turn on **Developer mode** (the switch in the top right corner).
@@ -97,7 +132,7 @@ Done. Click the RK icon to add your first snippet.
 > Keep the RK-Snippets folder where it is. Chrome loads the extension from that folder, so deleting or moving it
 > removes the extension.
 
-### Updating to a new version
+#### Updating a build
 
 1. Download the new code (or run `git pull` in the folder).
 2. Run `npm install` and `npm run build` again.
@@ -137,7 +172,7 @@ Password fields, blocked sites and Google Docs/Sheets/Slides are skipped.
 npm install
 npm run dev          # opens Chrome with the extension and hot reload
 npm run build        # production build -> .output/chrome-mv3
-npm run zip          # zipped build
+npm run zip          # release ZIP -> .output/RK-Snippets.zip (includes LICENSE.txt)
 npm run compile      # type-check
 npm run icons        # regenerate icons from assets/brand/logo.png
 ```
