@@ -1,0 +1,153 @@
+<!doctype html>
+<!-- RK Snippets: Made by Rishan Koiry. Copyright (c) 2026 Rishan Koiry. All rights reserved. See LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="author" content="Rishan Koiry" />
+<title>RK Snippets – rich editor test page</title>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@19",
+    "react-dom": "https://esm.sh/react-dom@19?external=react",
+    "react-dom/client": "https://esm.sh/react-dom@19/client?external=react",
+    "slate": "https://esm.sh/slate@0.148",
+    "slate-dom": "https://esm.sh/slate-dom@0.148?external=slate",
+    "slate-react": "https://esm.sh/slate-react@0.148?external=react,react-dom,slate,slate-dom",
+    "slate-history": "https://esm.sh/slate-history@0.148?external=slate"
+  }
+}
+</script>
+<link rel="stylesheet" href="https://esm.sh/quill@2/dist/quill.snow.css" />
+<style>
+  .slash-menu { position: fixed; z-index: 10; min-width: 180px; padding: 4px; border: 1px solid var(--b); border-radius: 8px; background: Canvas; box-shadow: 0 6px 20px #0003; font-size: 13px; }
+  .slash-menu div { padding: 4px 8px; border-radius: 6px; }
+  .slash-menu div:first-child { background: #8882; }
+  :root { color-scheme: light dark; --b: #8884; }
+  body { font: 14px/1.5 system-ui, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; }
+  section { border: 1px solid var(--b); border-radius: 10px; padding: 12px 14px; margin: 14px 0; }
+  h2 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .04em; opacity: .7; }
+  .ed { border: 1px solid var(--b); border-radius: 6px; padding: 8px; min-height: 60px; outline: none; }
+  .ed p { margin: 0; }
+  .state { font-family: ui-monospace, monospace; font-size: 12px; white-space: pre-wrap; background: #8881; padding: 6px; border-radius: 6px; margin-top: 6px; }
+  .ProseMirror { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Rich editor test page</h1>
+<p>These editors keep their own document model (like ChatGPT, WhatsApp, Discord, Slack). The grey box shows the
+  <b>model</b> text. After an expansion it must contain the expanded text, not the trigger.</p>
+
+<section><h2>Notion-style block with slash menu (plain contenteditable)</h2><div id="notion" class="ed" contenteditable="true"></div><div class="state" id="notion-state">model: ""</div></section>
+<section><h2>ProseMirror (ChatGPT, many others)</h2><div id="pm" class="ed"></div><div class="state" id="pm-state"></div></section>
+<section><h2>Lexical (WhatsApp Web, Facebook)</h2><div id="lex" class="ed" contenteditable="true"></div><div class="state" id="lex-state"></div></section>
+<section><h2>Slate (Discord)</h2><div id="slate"></div><div class="state" id="slate-state"></div></section>
+<section><h2>Quill (Slack-like)</h2><div id="quill" style="min-height:80px"></div><div class="state" id="quill-state"></div></section>
+
+<script type="module">
+const show = (id, text) => { document.getElementById(id).textContent = 'model: ' + JSON.stringify(text); };
+const fail = (id, err) => { document.getElementById(id).textContent = 'failed to load: ' + err; console.error(err); };
+
+// ---- ProseMirror
+try {
+  const { EditorState } = await import('https://esm.sh/prosemirror-state@1');
+  const { EditorView } = await import('https://esm.sh/prosemirror-view@1');
+  const { schema } = await import('https://esm.sh/prosemirror-schema-basic@1');
+  const { history, undo, redo } = await import('https://esm.sh/prosemirror-history@1');
+  const { keymap } = await import('https://esm.sh/prosemirror-keymap@1');
+  const { baseKeymap } = await import('https://esm.sh/prosemirror-commands@1');
+  const view = new EditorView(document.getElementById('pm'), {
+    state: EditorState.create({ schema, plugins: [history(), keymap({ 'Mod-z': undo, 'Mod-y': redo, 'Shift-Mod-z': redo }), keymap(baseKeymap)] }),
+    dispatchTransaction(tr) { view.updateState(view.state.apply(tr)); show('pm-state', view.state.doc.textBetween(0, view.state.doc.content.size, '\n')); },
+  });
+  window.pmView = view;
+  show('pm-state', '');
+} catch (e) { fail('pm-state', e); }
+
+// ---- Lexical
+try {
+  const L = await import('https://esm.sh/lexical@0.21');
+  const { registerRichText } = await import('https://esm.sh/@lexical/rich-text@0.21?deps=lexical@0.21');
+  const { registerHistory, createEmptyHistoryState } = await import('https://esm.sh/@lexical/history@0.21?deps=lexical@0.21');
+  const editor = L.createEditor({ namespace: 'test', onError: console.error });
+  editor.setRootElement(document.getElementById('lex'));
+  registerRichText(editor);
+  registerHistory(editor, createEmptyHistoryState(), 300);
+  editor.registerUpdateListener(({ editorState }) => editorState.read(() => show('lex-state', L.$getRoot().getTextContent())));
+  window.lexEditor = editor;
+  show('lex-state', '');
+} catch (e) { fail('lex-state', e); }
+
+// ---- Slate (React)
+try {
+  const React = (await import('react')).default;
+  const { createRoot } = await import('react-dom/client');
+  const { createEditor, Node } = await import('slate');
+  const { Slate, Editable, withReact } = await import('slate-react');
+  const { withHistory } = await import('slate-history');
+  const h = React.createElement;
+  const initial = [{ type: 'paragraph', children: [{ text: '' }] }];
+  function App() {
+    const [editor] = React.useState(() => withHistory(withReact(createEditor())));
+    window.slateEditor = editor;
+    return h(Slate, { editor, initialValue: initial, onChange: (v) => show('slate-state', v.map((n) => Node.string(n)).join('\n')) },
+      h(Editable, { className: 'ed', placeholder: 'Slate editor' }));
+  }
+  createRoot(document.getElementById('slate')).render(h(App));
+  show('slate-state', '');
+} catch (e) { fail('slate-state', e); }
+
+// ---- Quill
+try {
+  const Quill = (await import('https://esm.sh/quill@2')).default;
+  const q = new Quill('#quill', { theme: 'snow' });
+  q.on('text-change', () => show('quill-state', q.getText().replace(/\n$/, '')));
+  window.quill = q;
+  show('quill-state', '');
+} catch (e) { fail('quill-state', e); }
+// ---- Slash menus (Notion / Slack / Discord style). Like the real ones, the menu opens on "/"
+// at a word start and stays open while the text before the caret is "/query"; it closes as soon
+// as that token is gone (e.g. after an expansion replaced it), on Escape, or on click elsewhere.
+function attachSlashMenu(name, getEditable) {
+  const menu = document.createElement('div');
+  menu.className = 'slash-menu';
+  menu.id = name + '-menu';
+  menu.hidden = true;
+  menu.dataset.open = 'false';
+  menu.innerHTML = '<div>Heading</div><div>To-do list</div><div>Code block</div>';
+  document.body.appendChild(menu);
+  const close = () => { menu.hidden = true; menu.dataset.open = 'false'; };
+  const textBeforeCaret = () => {
+    const ed = getEditable(); const sel = getSelection();
+    if (!ed || !sel.rangeCount || !ed.contains(sel.anchorNode)) return null;
+    const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(sel.anchorNode, sel.anchorOffset);
+    return r.toString();
+  };
+  const sync = () => {
+    const t = textBeforeCaret();
+    if (t === null || !/(^|\s)\/\S*$/.test(t)) return close();
+    const rect = getSelection().getRangeAt(0).getBoundingClientRect();
+    Object.assign(menu.style, { left: rect.left + 'px', top: rect.bottom + 6 + 'px' });
+    menu.hidden = false; menu.dataset.open = 'true';
+  };
+  document.addEventListener('selectionchange', () => requestAnimationFrame(sync));
+  document.addEventListener('input', () => requestAnimationFrame(sync), true);
+  document.addEventListener('keydown', (e) => {
+    if (menu.hidden) return;
+    const ed = getEditable(); if (!ed || !ed.contains(e.target)) return;
+    // Real menus eat navigation keys while open.
+    if (e.key === 'Escape') { close(); e.preventDefault(); }
+    if (['ArrowUp', 'ArrowDown', 'Enter', 'Tab'].includes(e.key)) e.preventDefault();
+  });
+}
+{
+  const notion = document.getElementById('notion');
+  notion.addEventListener('input', () => show('notion-state', notion.innerText.replace(/\n$/, '')));
+  attachSlashMenu('notion', () => notion);
+  attachSlashMenu('slate', () => document.querySelector('#slate [data-slate-editor]'));
+  attachSlashMenu('quill', () => document.querySelector('#quill .ql-editor'));
+}
+window.__editorsReady = true;
+</script>
+</body>
+</html>

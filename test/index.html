@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- RK Snippets: Made by Rishan Koiry. Copyright (c) 2026 Rishan Koiry. All rights reserved. See LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="author" content="Rishan Koiry" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RK Snippets – test page</title>
+<style>
+  :root { color-scheme: light dark; --b: #8884; }
+  body { font: 14px/1.5 system-ui, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  section { border: 1px solid var(--b); border-radius: 10px; padding: 12px 14px; margin: 14px 0; }
+  h2 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .04em; opacity: .7; }
+  input, textarea, [contenteditable] { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid var(--b); border-radius: 6px; }
+  [contenteditable] { min-height: 60px; }
+  textarea { min-height: 80px; }
+  iframe { width: 100%; height: 170px; border: 1px dashed var(--b); border-radius: 6px; }
+  .hint { font-size: 12px; opacity: .7; margin: 6px 0 0; }
+  .state { font-family: ui-monospace, monospace; font-size: 12px; white-space: pre-wrap; background: #8881; padding: 6px; border-radius: 6px; margin-top: 6px; }
+  code { background: #8882; padding: 1px 4px; border-radius: 4px; }
+  ul.log { font-size: 12px; font-family: ui-monospace, monospace; max-height: 120px; overflow: auto; margin: 6px 0 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<h1>RK Snippets test page</h1>
+<p>Type a trigger such as <code>/email</code>, <code>/addr</code>, <code>/github</code>, <code>/intro</code> or
+  <code>/meeting</code>, then press <b>Space</b> or <b>Tab</b>. Press <b>Backspace</b> right after an expansion to revert it.
+  <code>Ctrl+Z</code> should undo it too.</p>
+
+<section>
+  <h2>1. Plain input</h2>
+  <input id="plain-input" placeholder="Try /email then Space" />
+  <p class="hint">Also try <code>foo/email</code> and <code>https://x.com/email</code> (no expansion: inside a word / URL) and <code>(/email</code> (expands: after punctuation). Confetti should pop at the caret.</p>
+</section>
+
+<section>
+  <h2>2. Textarea</h2>
+  <textarea id="plain-textarea" placeholder="Try /addr (multi-line) then Space"></textarea>
+</section>
+
+<section>
+  <h2>3. Contenteditable</h2>
+  <div id="plain-ce" contenteditable="true"></div>
+  <p class="hint">Try <code>/meeting</code> (multi-line), also in the middle of existing text, and after Enter on a new line.</p>
+</section>
+
+<section>
+  <h2>4. React-controlled input (React 19 from CDN)</h2>
+  <div id="react-root">Loading React from esm.sh… (needs internet)</div>
+  <p class="hint">The state box below must show the expanded text. If it lags or reverts, React didn't see the change.</p>
+</section>
+
+<section>
+  <h2>5. Tab focus behaviour</h2>
+  <input id="tab-a" placeholder="Type something that is NOT a trigger, press Tab: focus should move" />
+  <input id="tab-b" placeholder="…to here" style="margin-top:6px" />
+</section>
+
+<section>
+  <h2>6. Chat-style textarea (Enter sends)</h2>
+  <textarea id="chat" placeholder="Enter sends; Shift+Enter = newline. With 'expand on Enter' off, /email + Enter just sends."></textarea>
+  <ul class="log" id="chat-log"></ul>
+</section>
+
+<section>
+  <h2>7. Password field (must NOT expand)</h2>
+  <input id="pw" type="password" placeholder="/email + Space should stay literal" autocomplete="off" />
+</section>
+
+<section>
+  <h2>8. Shadow DOM (open root): input + contenteditable</h2>
+  <div id="shadow-host"></div>
+</section>
+
+<section>
+  <h2>9. iframe (srcdoc)</h2>
+  <iframe id="frame-srcdoc" srcdoc='<!doctype html><body style="font:14px system-ui;margin:8px"><input placeholder="iframe input" style="width:95%;padding:6px"><div contenteditable style="border:1px solid #8886;min-height:60px;margin-top:8px;padding:6px"></div></body>'></iframe>
+</section>
+
+<section>
+  <h2>10. iframe (about:blank, written by script)</h2>
+  <iframe id="frame-blank"></iframe>
+</section>
+
+<script>
+  // Chat: Enter sends, Shift+Enter newline.
+  const chat = document.getElementById('chat');
+  const log = document.getElementById('chat-log');
+  chat.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      const li = document.createElement('li');
+      li.textContent = 'sent: ' + JSON.stringify(chat.value);
+      log.prepend(li);
+      chat.value = '';
+    }
+  });
+
+  // Shadow DOM
+  const host = document.getElementById('shadow-host');
+  const root = host.attachShadow({ mode: 'open' });
+  root.innerHTML = `
+    <style>input,div{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #8884;border-radius:6px}div{min-height:50px;margin-top:6px}</style>
+    <input id="shadow-input" placeholder="input inside shadow root">
+    <div id="shadow-ce" contenteditable="true"></div>`;
+
+  // about:blank iframe
+  const fb = document.getElementById('frame-blank');
+  const d = fb.contentDocument;
+  d.open();
+  d.write('<!doctype html><body style="font:14px system-ui;margin:8px"><textarea placeholder="about:blank iframe textarea" style="width:95%;height:120px;padding:6px"></textarea></body>');
+  d.close();
+</script>
+
+<script type="module">
+  try {
+    const React = (await import('https://esm.sh/react@19')).default;
+    const { createRoot } = await import('https://esm.sh/react-dom@19/client');
+    const h = React.createElement;
+    function Controlled() {
+      const [value, setValue] = React.useState('');
+      const [changes, setChanges] = React.useState(0);
+      return h('div', null,
+        h('input', {
+          id: 'react-input',
+          value,
+          placeholder: 'React controlled input: try /github',
+          onChange: (e) => { setValue(e.target.value); setChanges((c) => c + 1); },
+        }),
+        h('div', { className: 'state', id: 'react-state' }, `state: ${JSON.stringify(value)}\nonChange calls: ${changes}`),
+      );
+    }
+    createRoot(document.getElementById('react-root')).render(h(Controlled));
+  } catch (err) {
+    document.getElementById('react-root').textContent = 'Could not load React from CDN: ' + err;
+  }
+</script>
+</body>
+</html>

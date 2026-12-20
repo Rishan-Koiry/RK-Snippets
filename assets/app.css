@@ -1,0 +1,118 @@
+/*
+ * RK Snippets: Made by Rishan Koiry
+ * https://github.com/Rishan-Koiry/RK-Snippets  |  https://rishankoiry.vercel.app
+ * Copyright (c) 2026 Rishan Koiry. All rights reserved. See LICENSE.
+ */
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* Theme is driven by a .dark class on <html> (settings.theme: system/light/dark). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-ink: var(--rk-ink);
+  --color-panel: var(--rk-panel);
+  --color-raised: var(--rk-raised);
+  --color-line: var(--rk-line);
+  --color-fg: var(--rk-fg);
+  --color-muted: var(--rk-muted);
+  --color-accent: var(--rk-accent);
+  --color-accent-strong: var(--rk-accent-strong);
+  --color-on-accent: var(--rk-on-accent);
+  --color-danger: var(--rk-danger);
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shadow-float: var(--rk-shadow);
+}
+
+:root {
+  /* Light: clean neutrals; primary actions are near-black. */
+  --rk-ink: #f7f7f8;
+  --rk-panel: #ffffff;
+  --rk-raised: #f1f1f3;
+  --rk-line: #e5e5e8;
+  --rk-fg: #18181b;
+  --rk-muted: #71717a;
+  --rk-accent: #18181b;
+  --rk-accent-strong: #3f3f46;
+  --rk-on-accent: #ffffff;
+  --rk-danger: #dc2626;
+  --rk-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.08);
+  color-scheme: light;
+}
+
+.dark {
+  --rk-ink: #141416;
+  --rk-panel: #1b1b1e;
+  --rk-raised: #26262a;
+  --rk-line: #2e2e33;
+  --rk-fg: #f4f4f5;
+  --rk-muted: #a1a1aa;
+  --rk-accent: #f4f4f5;
+  --rk-accent-strong: #d4d4d8;
+  --rk-on-accent: #18181b;
+  --rk-danger: #f87171;
+  --rk-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  background: var(--rk-ink);
+  color: var(--rk-fg);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv11', 'ss01';
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Interactive elements share one quick ease-out. */
+button,
+a,
+input,
+textarea,
+select {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out-soft);
+}
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+::selection {
+  background: color-mix(in srgb, #3b82f6 28%, transparent);
+}
+
+/* Thin, theme-aware scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rk-line) transparent;
+}
+
+input[type='range'] {
+  accent-color: var(--rk-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+  button:active:not(:disabled) {
+    transform: none;
+  }
+}

@@ -1,0 +1,6 @@
+/* Popup: fixed width, height follows content (Chrome sizes the popup window to it). */
+html,
+body {
+  width: 380px;
+  overflow-x: hidden;
+}
