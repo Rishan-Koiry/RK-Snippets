@@ -1,0 +1,27 @@
+RK Snippets - Made by Rishan Koiry
+==================================
+
+THIS FOLDER IS THE SOURCE CODE. CHROME CAN'T LOAD IT AS AN EXTENSION.
+
+If Chrome said "Manifest file is missing or unreadable", you downloaded the
+source code with GitHub's green "Code" button. To install RK Snippets:
+
+  1. Download the ready-to-use extension:
+     https://github.com/Rishan-Koiry/RK-Snippets/releases/latest/download/RK-Snippets.zip
+
+  2. Unzip RK-Snippets.zip into a folder you'll keep (e.g. Documents\RK-Snippets).
+     Inside that folder you should see manifest.json.
+
+  3. In Chrome, go to chrome://extensions and turn on "Developer mode"
+     (top right corner).
+
+  4. Click "Load unpacked" and select that folder (the one with manifest.json).
+
+  5. Pin RK Snippets from the puzzle-piece menu and click it to add a snippet.
+
+Full guide: https://github.com/Rishan-Koiry/RK-Snippets#install-it-in-chrome
+
+Developers: run "npm install" and "npm run build" here, then load the
+".output/chrome-mv3" folder instead.
+
+Copyright (c) 2026 Rishan Koiry. All rights reserved. See LICENSE.

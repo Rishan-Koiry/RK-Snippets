@@ -17,6 +17,11 @@ Type `/email` and it becomes `you@example.com`. Type `/addr` and your whole addr
 
 </div>
 
+> [!IMPORTANT]
+> **Don't use the green "Code" button** at the top of this page to install. That downloads the *source code*
+> (a folder called `RK-Snippets-main`), and Chrome will say **"Manifest file is missing or unreadable"**.
+> Download **[RK-Snippets.zip](https://github.com/Rishan-Koiry/RK-Snippets/releases/latest/download/RK-Snippets.zip)** instead: it's the ready-to-use extension.
+
 ---
 
 <p align="center">
@@ -57,7 +62,7 @@ RK Snippets isn't on the Chrome Web Store, so you add it to Chrome yourself. No 
 
 ### The easy way (about 2 minutes)
 
-1. **Download** [RK-Snippets.zip](https://github.com/Rishan-Koiry/RK-Snippets/releases/latest/download/RK-Snippets.zip).
+1. **Download** [RK-Snippets.zip](https://github.com/Rishan-Koiry/RK-Snippets/releases/latest/download/RK-Snippets.zip) (this link, *not* the green Code button).
 2. **Unzip it** into a folder you'll keep, for example `Documents/RK-Snippets`.
    - Windows: right-click the ZIP, choose **Extract All…**, then **Extract**.
    - Mac: double-click the ZIP.
@@ -65,8 +70,9 @@ RK Snippets isn't on the Chrome Web Store, so you add it to Chrome yourself. No 
    Don't leave it in Downloads if you tend to clean that folder: Chrome runs the extension from this folder.
 3. In Chrome, open a new tab and go to **`chrome://extensions`**.
 4. Turn on **Developer mode** (the switch in the top right corner).
-5. Click **Load unpacked** and select the **RK-Snippets** folder you just unzipped
-   (the one that has `manifest.json` inside).
+5. Click **Load unpacked** and select the **RK-Snippets** folder you just unzipped.
+   Open it first to check: you should see `manifest.json` right inside it, next to folders like `icon` and
+   `sounds`. If you don't, you have the wrong download (see [Troubleshooting](#troubleshooting)).
 6. Click the puzzle-piece icon in Chrome's toolbar and **pin** RK Snippets.
 
 That's it. Click the RK icon, press **+**, and create your first snippet.
@@ -93,16 +99,14 @@ If you'd rather build from the source code:
 - **Node.js 20 or newer**. Download the LTS version from [nodejs.org](https://nodejs.org) and install it with the
   default options.
 
-#### Step 1: Download the code
-
-Either click the green **Code** button on this page, then **Download ZIP**, and unzip it somewhere you'll keep it
-(for example `Documents/RK-Snippets`).
-
-Or, if you use Git:
+#### Step 1: Get the code
 
 ```bash
 git clone https://github.com/Rishan-Koiry/RK-Snippets.git
 ```
+
+(Code > Download ZIP also works here, but only because you'll build it in the next step. That folder can't be
+loaded into Chrome as it is.)
 
 #### Step 2: Build the extension
 
@@ -139,6 +143,26 @@ Done. Click the RK icon to add your first snippet.
 3. Go to `chrome://extensions` and click the **reload** icon (↻) on the RK Snippets card.
 
 Your snippets and settings are kept, and open tabs pick up the new version automatically.
+
+## Troubleshooting
+
+**"Manifest file is missing or unreadable" / "Could not load manifest"**<br />
+You selected the source code, not the extension. This happens when the download came from the green **Code**
+button (the folder is called `RK-Snippets-main`). Delete that folder, download
+**[RK-Snippets.zip](https://github.com/Rishan-Koiry/RK-Snippets/releases/latest/download/RK-Snippets.zip)**, unzip it, and load that folder instead.
+
+**Still the same error with the right download?**<br />
+You probably picked a folder one level too high or too low. Open the folder you're selecting: `manifest.json`
+must be directly inside it. On Windows, "Extract All" sometimes creates a folder inside a folder; pick the inner
+one that contains `manifest.json`.
+
+**The extension disappeared or says "files missing"**<br />
+The folder was moved or deleted (often by cleaning Downloads). Unzip it again somewhere permanent, load it again,
+and restore your backup from **Dashboard > Import & export**.
+
+**Nothing happens when I type a trigger**<br />
+Reload the page you're typing in once after installing. Check that the switch in the RK popup is on, and that the
+site isn't in **Settings > Blocked sites**.
 
 ## How to use
 
